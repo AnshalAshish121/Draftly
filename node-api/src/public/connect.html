@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Draftly – Connect Gmail</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #0b1120;
+        color: #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      .card {
+        background: #020617;
+        border: 1px solid #1f2937;
+        border-radius: 8px;
+        padding: 24px 28px;
+        max-width: 420px;
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 12px;
+      }
+      p {
+        margin: 0 0 16px;
+        color: #9ca3af;
+        font-size: 14px;
+      }
+      button {
+        padding: 8px 16px;
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        background: #3b82f6;
+        color: white;
+      }
+      #status {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #a5b4fc;
+        min-height: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Connect Gmail to Draftly</h1>
+      <p>
+        Sign in with Google so Draftly can read your inbox and generate reply
+        drafts. You can revoke access anytime from your Google account.
+      </p>
+      <button id="btnConnect">Connect with Google</button>
+      <div id="status"></div>
+    </div>
+
+    <script>
+      async function api(path, options = {}) {
+        const res = await fetch(path, {
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          ...options,
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error('API ' + path + ' failed: ' + res.status + ' ' + text);
+        }
+        return res.json();
+      }
+
+      function setStatus(msg) {
+        document.getElementById('status').textContent = msg || '';
+      }
+
+      async function connectGmail() {
+        setStatus('Opening Google consent screen...');
+        try {
+          const data = await api('/auth/google/url');
+          const url = data.url || data;
+          if (!url) throw new Error('No auth URL from server');
+          window.location.href = url;
+        } catch (err) {
+          console.error(err);
+          setStatus(err.message);
+        }
+      }
+
+      document
+        .getElementById('btnConnect')
+        .addEventListener('click', connectGmail);
+    </script>
+  </body>
+</html>
+

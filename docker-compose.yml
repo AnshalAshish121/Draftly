@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: draftly-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: draftly
+      POSTGRES_PASSWORD: draftly_password
+      POSTGRES_DB: draftly
+    ports:
+      - "5433:5432"  # host:container
+    volumes:
+      - draftly_pgdata:/var/lib/postgresql/data
+
+volumes:
+  draftly_pgdata:
+
